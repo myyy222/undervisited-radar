@@ -13,9 +13,9 @@ games it expects to pass 100,000 visits within the next 30 days.
   the week — which sets how many games to list and gates dead weeks to an
   empty list — and shifts every game's projected growth.
 - **Per-game forecast.** Daily counts are despiked (winsorized at 3x the
-  median positive day), the recent level is the median of the last 5
-  despiked days, and growth is a robust Theil-Sen slope of the log
-  counts. Projected 30-day visits are compared with the visits still
+  median positive day) for the recent level, the median of the last 5
+  despiked days; growth is a robust Theil-Sen slope of the raw log
+  counts (despiking first would truncate real explosive breakouts). Projected 30-day visits are compared with the visits still
   needed to reach 100,000; games rank by projected / needed.
 - **Staying power.** The favorites/visits share and average session
   length shrink projected growth toward flat when they are weak, so
@@ -46,5 +46,5 @@ per snapshot (cap: 2 s).
 
 Scored with the competition kit's checker on the 12 public practice
 snapshots plus the worked example: 13/13 pass at bar 0.4 (example 1.0;
-practice scores 0.55–1.0, dead weeks correctly answered with empty
+practice scores 0.51–1.0, dead weeks correctly answered with empty
 lists).

@@ -12,10 +12,12 @@ Method (pure standard library, deterministic, no network):
     (which sets how many games to list, and gates dead weeks to an empty
     list) and shifts every game's projected growth.
   * Per game: despike the 14 daily counts (winsorize at 3x the median of
-    the positive days), take the recent level as the median of the last 5
-    despiked days, and estimate the log-linear growth slope with a
-    Theil-Sen estimator on the despiked log counts (robust to spikes and
-    noise). One-day spikes are discounted by the winsorizing.
+    the positive days) and take the recent level as the median of the
+    last 5 despiked days; estimate the log-linear growth slope with a
+    Theil-Sen estimator on the RAW log counts (robust to spikes and
+    noise on its own, so despiking first would only truncate real
+    explosive breakouts). One-day spikes are discounted by the
+    winsorizing of the level.
   * Staying power: the favorites/visits share and the average session
     length, each normalized and averaged, shrink the projected growth
     toward flat when they are weak (games that spike and fade have weak
@@ -144,13 +146,14 @@ def forecast(snapshot):
         visits = game["visits"]
         if visits >= ELIGIBLE_VISITS:
             continue
-        daily = _despike(game["daily_visits"])
+        raw = game["daily_visits"]
+        daily = _despike(raw)
         if not daily:
             continue
         level = _median(daily[-LEVEL_WINDOW:])
         if level <= 0:
             continue
-        slope = _log_slope(daily)
+        slope = _log_slope(raw)
         if slope > SLOPE_CAP:
             slope = SLOPE_CAP
         elif slope < -SLOPE_CAP:
